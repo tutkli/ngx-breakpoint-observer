@@ -1,6 +1,6 @@
 {
   "name": "ngx-breakpoint-observer",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Angular reactive breakpoint observer based on Signals.",
   "bugs": {
     "url": "https://github.com/tutkli/ngx-breakpoint-observer/issues"
