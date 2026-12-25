@@ -10,6 +10,8 @@ The code is directly inspired by [VueUse](https://vueuse.org/).
 npm install ngx-breakpoint-observer
 ```
 
+Requires Angular 20 or later. Every function that returns a signal must be called in an [injection context](https://angular.dev/guide/di/dependency-injection-context), such as a field initializer.
+
 ## Usage
 
 ```ts
@@ -51,6 +53,34 @@ export class AppComponent {
   laptop = this.breakpoints.between('laptop', 'desktop');
 }
 ```
+
+### Media queries
+
+```ts
+import { injectMediaQuery } from 'ngx-breakpoint-observer';
+
+@Component({})
+export class AppComponent {
+  prefersDark = injectMediaQuery('(prefers-color-scheme: dark)');
+}
+```
+
+### Options
+
+| Option     | Default       | Description                                                                             |
+| ---------- | ------------- | --------------------------------------------------------------------------------------- |
+| `strategy` | `'min-width'` | Direction of the shortcuts such as `.lg`: `'min-width'` (from `lg` up) or `'max-width'` |
+| `window`   | `window`      | Window to observe, e.g. that of an iframe                                               |
+
+### Server-side rendering
+
+There is no viewport on the server, so every signal is `false` until the application runs in the browser.
+
+## Migrating to v4
+
+Version 4 requires Angular 20 or later. `observeBreakpoints` and `observeMediaQuery` have been removed. Replace them with `injectBreakpoints` and `injectMediaQuery`, which take the same arguments. The type `ObserveBreakpointsOptions` is now `InjectBreakpointsOptions`.
+
+See the [changelog](https://github.com/tutkli/ngx-breakpoint-observer/blob/master/CHANGELOG.md) for the full list of changes.
 
 ## License
 
