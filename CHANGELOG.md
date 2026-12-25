@@ -10,10 +10,15 @@ All notable changes to `ngx-breakpoint-observer` are documented here. The format
 - Remove the deprecated `observeBreakpoints` and `observeMediaQuery`. Use `injectBreakpoints` and `injectMediaQuery`, which take the same arguments.
 - Rename the type `ObserveBreakpointsOptions` to `InjectBreakpointsOptions`.
 - `current()` and `active()` are typed with the breakpoint names instead of `string`.
+- `current()` and `active()` follow `strategy: 'max-width'`. `current()` lists the breakpoints from the viewport width up and `active()` returns the smallest of them.
+- Values of the type `Breakpoints` can also be signals or getters.
 - Exclusive bounds in units other than pixels are shifted by 0.01 instead of 0.1. `greater('40em')` now matches from 40.01em.
 
 ### Added
 
+- `ssrWidth` option in `injectBreakpoints` and `injectMediaQuery`: the viewport width to assume on the server and during hydration.
+- Breakpoint values can be signals or getters.
+- Export the types `InjectBreakpointsReturn` and `InjectMediaQueryOptions`.
 - Ship the license and the changelog in the npm package.
 
 ### Changed

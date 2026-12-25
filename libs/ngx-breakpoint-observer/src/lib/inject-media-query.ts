@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   DestroyRef,
   effect,
   inject,
@@ -6,8 +7,8 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import type { ConfigurableWindow, MaybeSignalOrGetter } from './types';
-import { defaultWindow, queryMedia, toValue } from './utils';
+import type { InjectMediaQueryOptions, MaybeSignalOrGetter } from './types';
+import { defaultWindow, matchesWidth, queryMedia, toValue } from './utils';
 
 /**
  * Reactive Media Query.
@@ -18,16 +19,17 @@ import { defaultWindow, queryMedia, toValue } from './utils';
  * Must be called in an injection context.
  *
  * @param query Media query as a signal or getter or string.
- * @param options Configuration options for window.
+ * @param options Configuration options such as window and ssrWidth.
  * @returns A read-only signal indicating whether the media query matches.
  */
 export function injectMediaQuery(
   query: MaybeSignalOrGetter<string>,
-  options: ConfigurableWindow = {}
+  options: InjectMediaQueryOptions = {}
 ): Signal<boolean> {
   const destroyRef = inject(DestroyRef);
-  const { window = defaultWindow } = options;
+  const { window = defaultWindow, ssrWidth } = options;
 
+  let useViewport = ssrWidth === undefined;
   let mediaQuery: MediaQueryList | undefined;
   const matches = signal(false);
 
@@ -37,13 +39,23 @@ export function injectMediaQuery(
 
   const connect = (value: string) => {
     disconnect();
-    mediaQuery = queryMedia(window, value);
-    matches.set(mediaQuery?.matches ?? false);
+    mediaQuery = useViewport ? queryMedia(window, value) : undefined;
+    matches.set(
+      mediaQuery?.matches ??
+        (ssrWidth !== undefined && matchesWidth(value, ssrWidth))
+    );
     mediaQuery?.addEventListener('change', handler);
   };
 
   let currentQuery = untracked(() => toValue(query));
   connect(currentQuery);
+
+  if (!useViewport) {
+    afterNextRender(() => {
+      useViewport = true;
+      connect(currentQuery);
+    });
+  }
 
   if (typeof query === 'function') {
     effect(() => {

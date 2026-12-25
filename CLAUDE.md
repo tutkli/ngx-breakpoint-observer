@@ -41,8 +41,9 @@ The public API is whatever `libs/ngx-breakpoint-observer/src/index.ts` exports; 
 - Every signal-returning call (`greaterOrEqual`, `between`, `current`, `active`, and the shortcut getters such as `.lg`) registers new listeners and must run in an injection context. Read them once into a field, never in a template or a `computed`.
 - The `is*` methods (`isGreater`, `isInBetween`, ...) are one-off boolean checks, not signals.
 - Exclusive bounds are expressed by shifting the value with `shiftLength`: 0.1 for pixels, 0.01 for other units.
-- `current()` and `active()` sort breakpoints by their value in pixels. A map with units that `toPixels` cannot convert keeps its declaration order.
-- `window` is optional everywhere (`defaultWindow` is `undefined` outside the browser), in which case results are `false`. Pass `options.window` to use a fake window in tests or an iframe's window.
+- `current()` and `active()` follow `strategy` like the shortcuts, and sort breakpoints by their value in pixels. A map with units that `toPixels` cannot convert keeps its declaration order.
+- With `ssrWidth`, queries are evaluated by `matchesWidth` until `afterNextRender`, also in the browser, so that hydration matches the server. `ssr-width.spec.ts` covers it with a real server render.
+- `window` is optional everywhere (`defaultWindow` is `undefined` outside the browser), in which case results are `false` unless `ssrWidth` is set. Pass `options.window` to use a fake window in tests or an iframe's window.
 
 Arguments typed `MaybeSignalOrGetter` are resolved with `toValue`. `injectMediaQuery` subscribes synchronously, so its initial value is correct immediately, and follows signal changes through an `effect`, so later results update when effects flush (`TestBed.tick()` in tests).
 

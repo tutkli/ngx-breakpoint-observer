@@ -123,6 +123,46 @@ describe('injectBreakpoints', () => {
     expect(active()).toBe('md');
   });
 
+  it.each([
+    [600, ['sm', 'md', 'lg'], 'sm'],
+    [800, ['lg'], 'lg'],
+    [1200, [], ''],
+  ])('should use the max-width strategy at %spx', (width, all, closest) => {
+    const window = createFakeWindow(width);
+    const [current, active] = TestBed.runInInjectionContext(() => {
+      const observed = injectBreakpoints(breakpoints, {
+        window,
+        strategy: 'max-width',
+      });
+      return [observed.current(), observed.active()] as const;
+    });
+
+    expect(current()).toEqual(all);
+    expect(active()).toBe(closest);
+  });
+
+  it('should follow breakpoint values that change', () => {
+    const md = signal<number | string>(768);
+    const [matches, current] = TestBed.runInInjectionContext(() => {
+      const observed = injectBreakpoints(
+        { sm: () => 640, md },
+        { window: createFakeWindow(800) }
+      );
+      return [observed.md, observed.current()] as const;
+    });
+    expect(matches()).toBe(true);
+    expect(current()).toEqual(['sm', 'md']);
+
+    md.set('600px');
+    TestBed.tick();
+    expect(current()).toEqual(['md', 'sm']);
+
+    md.set(900);
+    TestBed.tick();
+    expect(matches()).toBe(false);
+    expect(current()).toEqual(['sm']);
+  });
+
   it('should return false when matchMedia is not supported', () => {
     const observed = TestBed.runInInjectionContext(() =>
       injectBreakpoints(breakpoints, { window: {} as Window })
