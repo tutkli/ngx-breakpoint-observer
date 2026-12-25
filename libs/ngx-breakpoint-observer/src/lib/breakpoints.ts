@@ -1,7 +1,7 @@
 /**
- * Breakpoints from Tailwind V3
+ * Breakpoints from Tailwind V3 and V4
  *
- * @see https://tailwindcss.com/docs/breakpoints
+ * @see https://tailwindcss.com/docs/responsive-design
  */
 export const breakpointsTailwind = {
   sm: 640,

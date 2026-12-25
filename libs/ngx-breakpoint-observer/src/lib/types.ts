@@ -1,4 +1,4 @@
-import { Signal } from '@angular/core';
+import type { Signal } from '@angular/core';
 
 export type Breakpoints<K extends string = string> = Record<K, number | string>;
 
@@ -14,12 +14,12 @@ export interface ConfigurableWindow {
   window?: Window;
 }
 
-export interface ObserveBreakpointsOptions extends ConfigurableWindow {
+export interface InjectBreakpointsOptions extends ConfigurableWindow {
   /**
    * The query strategy to use for the generated shortcut methods like `.lg`
    *
    * 'min-width' - .lg will be true when the viewport is greater than or equal to the lg breakpoint (mobile-first)
-   * 'max-width' - .lg will be true when the viewport is smaller than the xl breakpoint (desktop-first)
+   * 'max-width' - .lg will be true when the viewport is smaller than or equal to the lg breakpoint (desktop-first)
    *
    * @default "min-width"
    */

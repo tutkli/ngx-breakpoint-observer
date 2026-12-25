@@ -34,7 +34,7 @@ describe('injectBreakpoints', () => {
     expect(matches()).toBe(!expected);
 
     key.set('lg');
-    TestBed.flushEffects();
+    TestBed.tick();
 
     expect(matches()).toBe(expected);
   });
@@ -51,8 +51,84 @@ describe('injectBreakpoints', () => {
 
     from.set('md');
     to.set('lg');
-    TestBed.flushEffects();
+    TestBed.tick();
 
     expect(matches()).toBe(true);
+  });
+
+  describe('at an exact breakpoint', () => {
+    const at = (width: number) =>
+      TestBed.runInInjectionContext(() =>
+        injectBreakpoints(breakpoints, { window: createFakeWindow(width) })
+      );
+
+    it.each([
+      [767, [false, false, true, true]],
+      [768, [false, true, false, true]],
+      [769, [true, true, false, false]],
+    ])('should compare %spx with md', (width, expected) => {
+      const { isGreater, isGreaterOrEqual, isSmaller, isSmallerOrEqual } =
+        at(width);
+      expect([
+        isGreater('md'),
+        isGreaterOrEqual('md'),
+        isSmaller('md'),
+        isSmallerOrEqual('md'),
+      ]).toEqual(expected);
+    });
+
+    it('should include only the lower bound of a range', () => {
+      expect(at(768).isInBetween('md', 'lg')).toBe(true);
+      expect(at(1024).isInBetween('md', 'lg')).toBe(false);
+    });
+  });
+
+  it.each([
+    ['min-width', true],
+    ['max-width', false],
+  ] as const)('should apply the %s strategy to shortcuts', (strategy, sm) => {
+    const window = createFakeWindow(800);
+    const signals = TestBed.runInInjectionContext(() => {
+      const observed = injectBreakpoints(breakpoints, { window, strategy });
+      return { sm: observed.sm, lg: observed.lg };
+    });
+
+    expect(signals.sm()).toBe(sm);
+    expect(signals.lg()).toBe(!sm);
+  });
+
+  it.each([
+    [320, [], ''],
+    [800, ['sm', 'md'], 'md'],
+    [1200, ['sm', 'md', 'lg'], 'lg'],
+  ])('should list the breakpoints reached at %spx', (width, all, last) => {
+    const window = createFakeWindow(width);
+    const [current, active] = TestBed.runInInjectionContext(() => {
+      const observed = injectBreakpoints(breakpoints, { window });
+      return [observed.current(), observed.active()] as const;
+    });
+
+    expect(current()).toEqual(all);
+    expect(active()).toBe(last);
+  });
+
+  it('should find the active breakpoint in an unsorted map', () => {
+    const active = TestBed.runInInjectionContext(() =>
+      injectBreakpoints(
+        { lg: 1024, sm: '640px', md: 768 },
+        { window: createFakeWindow(800) }
+      ).active()
+    );
+
+    expect(active()).toBe('md');
+  });
+
+  it('should return false when matchMedia is not supported', () => {
+    const observed = TestBed.runInInjectionContext(() =>
+      injectBreakpoints(breakpoints, { window: {} as Window })
+    );
+
+    expect(observed.isGreaterOrEqual('sm')).toBe(false);
+    expect(observed.isInBetween('sm', 'md')).toBe(false);
   });
 });
