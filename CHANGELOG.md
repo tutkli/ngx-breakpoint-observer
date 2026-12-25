@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to `ngx-breakpoint-observer` are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Breaking changes
+
+- Require Angular 20 or later.
+- Remove the deprecated `observeBreakpoints` and `observeMediaQuery`. Use `injectBreakpoints` and `injectMediaQuery`, which take the same arguments.
+- Rename the type `ObserveBreakpointsOptions` to `InjectBreakpointsOptions`.
+- `current()` and `active()` are typed with the breakpoint names instead of `string`.
+- Exclusive bounds in units other than pixels are shifted by 0.01 instead of 0.1. `greater('40em')` now matches from 40.01em.
+
+### Added
+
+- Ship the license and the changelog in the npm package.
+
+### Changed
+
+- `current()` and `active()` order breakpoints by value, so maps no longer have to be declared in ascending order. Maps with units other than `px`, `em` and `rem` keep their declaration order.
+- Drop the unused peer dependency on `@angular/common`.
+
+### Fixed
+
+- `injectMediaQuery` returns the right value synchronously and follows changes in the signals its query reads.
+- The `is*` methods return `false` instead of throwing when the window has no `matchMedia`.
+- Breakpoint values without a leading zero, such as `'.5rem'`, and unitless strings, such as `'640'`, produce valid media queries.
+
+## [3.0.0] - 2025-01-20
+
+### Changed
+
+- Update the project to Angular 19.
+
+### Deprecated
+
+- `observeBreakpoints` and `observeMediaQuery`, in favor of the new `injectBreakpoints` and `injectMediaQuery`.
+
+## [2.0.0] - 2024-08-06
+
+### Added
+
+- Signals are accepted as breakpoints.
+- `strategy` and `window` options.
+- `active()`.
+- Material and Bootstrap breakpoint presets.
+
+[unreleased]: https://github.com/tutkli/ngx-breakpoint-observer/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/tutkli/ngx-breakpoint-observer/compare/v2.0.0...v3.0.0
+[2.0.0]: https://github.com/tutkli/ngx-breakpoint-observer/releases/tag/v2.0.0
