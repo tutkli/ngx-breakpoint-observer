@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'demo-footer',
@@ -7,5 +7,6 @@ import { Component } from '@angular/core';
       <p>Made with ❤️ by Tutkli.</p>
     </footer>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Footer {}

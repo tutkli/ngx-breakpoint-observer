@@ -12,7 +12,7 @@ function createFakeWindow(initialMatches: Record<string, boolean>) {
   const state = { ...initialMatches };
   const handlers = new Map<string, Set<ChangeHandler>>();
 
-  const matchMedia = jest.fn((query: string) => {
+  const matchMedia = vi.fn((query: string) => {
     const queryHandlers = handlers.get(query) ?? new Set<ChangeHandler>();
     handlers.set(query, queryHandlers);
     return {
@@ -67,11 +67,11 @@ describe('injectMediaQuery', () => {
         window: fake.window,
       })
     );
-    TestBed.flushEffects();
+    TestBed.tick();
     expect(matches()).toBe(false);
 
     query.set('b');
-    TestBed.flushEffects();
+    TestBed.tick();
 
     expect(matches()).toBe(true);
     expect(fake.listenerCount('a')).toBe(0);
@@ -89,7 +89,7 @@ describe('injectMediaQuery', () => {
     );
 
     query.set('b');
-    TestBed.flushEffects();
+    TestBed.tick();
 
     expect(matches()).toBe(true);
   });
@@ -102,10 +102,10 @@ describe('injectMediaQuery', () => {
         window: fake.window,
       })
     );
-    TestBed.flushEffects();
+    TestBed.tick();
 
     source.set(2);
-    TestBed.flushEffects();
+    TestBed.tick();
 
     expect(fake.matchMedia).toHaveBeenCalledTimes(1);
     expect(fake.listenerCount('a')).toBe(1);
@@ -122,12 +122,12 @@ describe('injectMediaQuery', () => {
       injectMediaQuery(query, { window: fake.window })
     );
     query.set('b');
-    TestBed.flushEffects();
+    TestBed.tick();
     expect(fake.listenerCount('b')).toBe(1);
 
     injector.destroy();
     query.set('a');
-    TestBed.flushEffects();
+    TestBed.tick();
 
     expect(fake.listenerCount('a')).toBe(0);
     expect(fake.listenerCount('b')).toBe(0);

@@ -1,56 +1,43 @@
-const { FlatCompat } = require('@eslint/eslintrc');
-const nxEslintPlugin = require('@nx/eslint-plugin');
-const js = require('@eslint/js');
+import eslint from '@eslint/js';
+import angular from 'angular-eslint';
+import prettier from 'eslint-config-prettier/flat';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-});
-
-module.exports = [
-  { plugins: { '@nx': nxEslintPlugin } },
+export default defineConfig([
+  globalIgnores(['dist', 'coverage', '.angular']),
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.js'],
+    extends: [eslint.configs.recommended],
+    languageOptions: {
+      globals: { URL: 'readonly', console: 'readonly', process: 'readonly' },
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    extends: [
+      eslint.configs.recommended,
+      tseslint.configs.recommended,
+      tseslint.configs.stylistic,
+      angular.configs.tsRecommended,
+    ],
+    processor: angular.processInlineTemplates,
+  },
+  {
+    files: ['apps/demo/**/*.ts'],
     rules: {
-      '@nx/enforce-module-boundaries': [
+      '@angular-eslint/component-selector': [
         'error',
-        {
-          enforceBuildableLibDependency: true,
-          allow: [],
-          depConstraints: [
-            {
-              sourceTag: '*',
-              onlyDependOnLibsWithTags: ['*'],
-            },
-          ],
-        },
+        { type: 'element', prefix: 'demo', style: 'kebab-case' },
       ],
     },
   },
-  ...compat.config({ extends: ['plugin:@nx/typescript'] }).map(config => ({
-    ...config,
-    files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
-    rules: {
-      ...config.rules,
-      '@typescript-eslint/no-extra-semi': 'error',
-      'no-extra-semi': 'off',
-    },
-  })),
-  ...compat.config({ extends: ['plugin:@nx/javascript'] }).map(config => ({
-    ...config,
-    files: ['**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs'],
-    rules: {
-      ...config.rules,
-      '@typescript-eslint/no-extra-semi': 'error',
-      'no-extra-semi': 'off',
-    },
-  })),
-  ...compat.config({ env: { jest: true } }).map(config => ({
-    ...config,
-    files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.spec.js', '**/*.spec.jsx'],
-    rules: {
-      ...config.rules,
-    },
-  })),
-  { ignores: ['node_modules\r'] },
-];
+  {
+    files: ['**/*.html'],
+    extends: [
+      angular.configs.templateRecommended,
+      angular.configs.templateAccessibility,
+    ],
+  },
+  prettier,
+]);
