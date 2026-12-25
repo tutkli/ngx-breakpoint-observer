@@ -5,10 +5,10 @@
   "bugs": {
     "url": "https://github.com/tutkli/ngx-breakpoint-observer/issues"
   },
-  "homepage": "https://github.com/tutkli/ngx-breakpoint-observer#readme",
+  "homepage": "https://tutkli.github.io/ngx-breakpoint-observer/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tutkli/ngx-breakpoint-observer",
+    "url": "git+https://github.com/tutkli/ngx-breakpoint-observer.git",
     "directory": "libs/ngx-breakpoint-observer"
   },
   "keywords": [
@@ -24,11 +24,13 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@angular/common": ">=16.0.0",
-    "@angular/core": ">=16.0.0"
+    "@angular/core": ">=20.0.0"
   },
-  "dependencies": {
-    "tslib": "^2.3.0"
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
   },
-  "sideEffects": false
+  "exports": {
+    ".": "./src/index.ts"
+  }
 }

@@ -10,7 +10,7 @@ import { Usage } from './components/usage';
   selector: 'demo-root',
   template: `
     <main
-      class="container m-auto flex flex-col gap-10 px-4 pb-4 pt-16 sm:px-10 sm:pb-10 sm:pt-24">
+      class="container m-auto flex flex-col gap-10 px-4 pt-16 pb-4 sm:px-10 sm:pt-24 sm:pb-10">
       <demo-header />
 
       <demo-installation />
