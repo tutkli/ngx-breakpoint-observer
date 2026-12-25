@@ -67,18 +67,38 @@ export class AppComponent {
 
 ### Options
 
-| Option     | Default       | Description                                                                             |
-| ---------- | ------------- | --------------------------------------------------------------------------------------- |
-| `strategy` | `'min-width'` | Direction of the shortcuts such as `.lg`: `'min-width'` (from `lg` up) or `'max-width'` |
-| `window`   | `window`      | Window to observe, e.g. that of an iframe                                               |
+| Option     | Default       | Description                                                                                                |
+| ---------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `strategy` | `'min-width'` | Direction of `current()`, `active()` and shortcuts such as `.lg`: from `lg` up, or down with `'max-width'` |
+| `ssrWidth` | -             | Viewport width in pixels to assume on the server                                                           |
+| `window`   | `window`      | Window to observe, e.g. that of an iframe                                                                  |
+
+`injectMediaQuery` accepts `ssrWidth` and `window`.
+
+### Reactive breakpoints
+
+Breakpoint values can be signals or getters.
+
+```ts
+sidebarWidth = signal(1024);
+breakpoints = injectBreakpoints({ sidebar: this.sidebarWidth });
+```
 
 ### Server-side rendering
 
-There is no viewport on the server, so every signal is `false` until the application runs in the browser.
+There is no viewport on the server, so every result is `false` by default. Set `ssrWidth` to render for a given width instead.
+
+```ts
+breakpoints = injectBreakpoints(breakpointsTailwind, { ssrWidth: 1280 });
+```
+
+The browser also starts from that width, so hydration finds the content rendered by the server, and switches to the real viewport after the first render. Only `min-width` and `max-width` are evaluated against it.
 
 ## Migrating to v4
 
 Version 4 requires Angular 20 or later. `observeBreakpoints` and `observeMediaQuery` have been removed. Replace them with `injectBreakpoints` and `injectMediaQuery`, which take the same arguments. The type `ObserveBreakpointsOptions` is now `InjectBreakpointsOptions`.
+
+With `strategy: 'max-width'`, `current()` and `active()` now follow the strategy: at 800px with the Tailwind breakpoints, `active()` is `'lg'` instead of `'md'`.
 
 See the [changelog](https://github.com/tutkli/ngx-breakpoint-observer/blob/master/CHANGELOG.md) for the full list of changes.
 
