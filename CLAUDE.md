@@ -30,7 +30,7 @@ Angular CLI workspace (pnpm, Node version in `.node-version`) for `ngx-breakpoin
 
 `pnpm-workspace.yaml` hardens installs: versions younger than 7 days are rejected, a drop in publishing trust is an error, and dependency build scripts fail the install until reviewed in `allowBuilds`. Do not relax these settings to get an install through; pick an older version or ask.
 
-Versions are exact. TypeScript must stay in the range that `@angular/compiler-cli` accepts.
+Versions are exact. TypeScript must stay in the range that `@angular/compiler-cli` accepts. Dependabot ignores newer versions in `.github/dependabot.yml`; raise that limit when an Angular update widens the range.
 
 ## Library architecture
 
